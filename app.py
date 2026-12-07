@@ -62,11 +62,52 @@ def run_feature_2(artifact):
     print(f"=> 예상 감가 금액: 약 {depreciation:,.1f}만 원")
 
 
+def run_feature_3(artifact):
+    """세부 기능 3: 목표 예산 기준 연식/주행거리 시나리오 비교"""
+    print("\n--- [3번 기능] 예산 기준 차량 조건 비교 ---")
+    budget = float(input("희망 예산(만 원)을 입력하세요 (예: 1500): "))
+    engine_cc = int(input("원하는 엔진 배기량(cc)을 입력하세요 (예: 2000): "))
+    accidents = int(input("최대 허용 사고 횟수를 입력하세요 (예: 0): "))
+
+    scenarios = [
+        ("최근 연식 + 적은 주행", 2022, 4.0),
+        ("중간 연식 + 보통 주행", 2019, 8.0),
+        ("오래된 연식 + 많은 주행", 2016, 13.0),
+    ]
+
+    print(f"\n[예산 {budget:,.0f}만 원 기준 비교 결과 | 배기량 {engine_cc}cc, 사고 {accidents}회 이하]")
+    for label, yr, mil in scenarios:
+        est_price = predict_car_price(artifact, yr, mil, engine_cc, accidents)
+        status = "예산 이내" if est_price <= budget else f"예산 초과 (+{est_price - budget:,.1f}만 원)"
+        print(f"- {label} ({yr}년, {mil:.1f}만 km): 예상 {est_price:,.1f}만 원 [{status}]")
+
+
 def main():
     artifact = load_model_artifact()
-    print("=== 중고차 가격 예측 서비스 ===")
-    run_feature_1(artifact)
-    run_feature_2(artifact)
+    print("=========================================")
+    print("  중고차 가격 예측 서비스 (CLI 프로그램)")
+    print(f"  모델 검증 R2 점수: {artifact['r2_score'] * 100:.2f}%")
+    print("=========================================")
+
+    while True:
+        print("\n원하는 기능을 선택하세요:")
+        print("1. 예상 중고차 시세 계산")
+        print("2. 추가 주행거리 감가 예상 계산")
+        print("3. 예산 기준 차량 조건 비교")
+        print("0. 종료")
+
+        choice = input("메뉴 번호 입력: ").strip()
+        if choice == "1":
+            run_feature_1(artifact)
+        elif choice == "2":
+            run_feature_2(artifact)
+        elif choice == "3":
+            run_feature_3(artifact)
+        elif choice == "0":
+            print("프로그램을 종료합니다.")
+            break
+        else:
+            print("잘못된 입력입니다. 0부터 3 사이의 숫자를 입력하세요.")
 
 
 if __name__ == "__main__":
