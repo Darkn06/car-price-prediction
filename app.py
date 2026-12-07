@@ -44,10 +44,29 @@ def run_feature_1(artifact):
     print(f"=> 예측 중고차 시세는 약 {price:,.1f}만 원입니다.")
 
 
+def run_feature_2(artifact):
+    """세부 기능 2: 추가 주행거리로 인한 예상 감가 금액 계산"""
+    print("\n--- [2번 기능] 추가 주행거리 감가 예상 계산 ---")
+    year = int(input("연식을 입력하세요 (예: 2020): "))
+    current_mileage = float(input("현재 주행거리(만 km)를 입력하세요 (예: 5.0): "))
+    extra_mileage = float(input("앞으로 추가로 탈 주행거리(만 km)를 입력하세요 (예: 3.0): "))
+    engine_cc = int(input("엔진 배기량(cc)을 입력하세요 (예: 1600): "))
+    accidents = int(input("사고 횟수를 입력하세요 (예: 1): "))
+
+    now_price = predict_car_price(artifact, year, current_mileage, engine_cc, accidents)
+    future_price = predict_car_price(artifact, year, current_mileage + extra_mileage, engine_cc, accidents)
+    depreciation = max(0.0, now_price - future_price)
+
+    print(f"=> 현재 예상 시세: {now_price:,.1f}만 원")
+    print(f"=> {extra_mileage:.1f}만 km 추가 주행 후 예상 시세: {future_price:,.1f}만 원")
+    print(f"=> 예상 감가 금액: 약 {depreciation:,.1f}만 원")
+
+
 def main():
     artifact = load_model_artifact()
     print("=== 중고차 가격 예측 서비스 ===")
     run_feature_1(artifact)
+    run_feature_2(artifact)
 
 
 if __name__ == "__main__":
